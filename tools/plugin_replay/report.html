@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>TITLE_HERE | Blackwall</title
+  ><style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 system-ui;
+    }
+    body {
+      max-width: 1150px;
+      margin: auto;
+      padding: 2rem;
+      color: #e8ebeb;
+      background: #141717;
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2;
+    }
+    h2 {
+      margin-top: 2rem;
+    }
+    section {
+      border-top: 1px solid #40504c;
+      padding: 1rem 0;
+    }
+    .pair {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .panel {
+      flex: 1;
+      min-width: min(100%, 310px);
+    }
+    img {
+      display: block;
+      background: #000;
+      width: 100%;
+      height: auto;
+    }
+    a {
+      color: #a3e6ca;
+    }
+    input {
+      width: 100%;
+      accent-color: #91d6ba;
+    }
+    small {
+      color: #bcc8c3;
+    }
+    .fail {
+      color: #ffb5a4;
+    }
+    .pass {
+      color: #adedd0;
+    }
+    li {
+      margin: 0.1rem 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+  </style>
+  <main>
+    <h1>TITLE_HERE</h1>
+    <p>Even Hub simulator · sampled glasses display</p>
+    <div id="results"></div>
+  </main>
+  <script type="application/json" id="report">
+    DATA_HERE
+  </script>
+  <script>
+    const data = JSON.parse(document.getElementById("report").textContent),
+      root = document.getElementById("results");
+    function add(parent, tag, text) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    const subtitle = document.querySelector("main > p");
+    if (data.simulator_version)
+      subtitle.textContent =
+        data.simulator_version + " · sampled glasses display";
+    for (const [role, run] of Object.entries(data.runs)) {
+      const line = add(root, "p");
+      add(
+        line,
+        "strong",
+        role +
+          " " +
+          run.version +
+          " · " +
+          (run.error ? "ERROR" : run.passed ? "PASS" : "FAIL"),
+      );
+      line.firstChild.className = run.passed ? "pass" : "fail";
+      line.append(" · ");
+      const link = add(line, "a", "Event timeline (JSON)");
+      link.href = role + "/timeline.json";
+      if (run.error) add(root, "p", run.error);
+    }
+    if (data.differences)
+      add(
+        root,
+        "p",
+        data.differences.length
+          ? "First observed difference: " + data.differences[0].step
+          : "The sampled screens and checks matched.",
+      );
+    const regression = data.differences?.find(
+      (d) => d.assertions_differ || d.settled,
+    );
+    if (regression)
+      add(
+        root,
+        "p",
+        "First difference in a check or settled screen: " + regression.step,
+      );
+    for (const [index, step] of data.steps.entries()) {
+      const section = add(root, "section");
+      add(section, "h2", step);
+      const pair = add(section, "div");
+      pair.className = "pair";
+      const panels = [];
+      for (const [role, run] of Object.entries(data.runs)) {
+        const s = run.steps[index];
+        if (!s) continue;
+        const panel = add(pair, "div");
+        panel.className = "panel";
+        add(panel, "h3", role + " " + run.version);
+        const img = add(panel, "img");
+        img.alt = role + " glasses capture";
+        const time = add(panel, "small");
+        const list = add(panel, "ul");
+        for (const [name, ok] of Object.entries(s.checks)) {
+          const description =
+            name === "expected display text delivered"
+              ? name + " (" + s.expect_text + ")"
+              : name;
+          const li = add(
+            list,
+            "li",
+            (ok ? "Pass · " : "Fail · ") + description,
+          );
+          li.className = ok ? "pass" : "fail";
+        }
+        for (const [region, peak] of Object.entries(s.anchor_changes))
+          add(
+            panel,
+            "small",
+            region +
+              " moved: " +
+              peak.pixels +
+              " changed pixels at " +
+              peak.ms +
+              " ms. ",
+          );
+        const details = add(panel, "details");
+        add(details, "summary", "Gesture, bridge and pixel timeline");
+        const table = add(details, "table");
+        const start =
+          s.timeline.filter((e) => e.kind === "gesture").at(-1)?.ms ?? 0;
+        for (const event of s.timeline) {
+          const row = add(table, "tr"),
+            observed = event.observed_ms ?? event.ms;
+          add(row, "td", Math.round(observed - start) + " ms");
+          add(
+            row,
+            "td",
+            [
+              event.kind,
+              event.action,
+              event.method,
+              event.id ? "#" + event.id : "",
+              event.mode,
+              event.stage,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          );
+        }
+        panels.push({ s, img, time });
+      }
+      if (!panels.length) continue;
+      const slider = add(section, "input");
+      slider.type = "range";
+      slider.min = "-1";
+      slider.max = Math.ceil(
+        Math.max(...panels.map((p) => p.s.samples.at(-1).ms)),
+      );
+      slider.setAttribute("aria-label", "Time since " + step);
+      const diff = data.differences?.find((d) => d.step === step);
+      slider.value =
+        diff?.first_sample_difference?.baseline.ms ??
+        Math.max(
+          -1,
+          ...panels.flatMap((p) =>
+            Object.values(p.s.anchor_changes).map((a) => a.ms),
+          ),
+        );
+      function draw() {
+        for (const { s, img, time } of panels) {
+          const ms = Number(slider.value),
+            frame =
+              ms < 0
+                ? { ms: -1, frame: s.before }
+                : s.samples.reduce((a, b) =>
+                    Math.abs(b.ms - ms) < Math.abs(a.ms - ms) ? b : a,
+                  );
+          img.src = "frames/" + frame.frame;
+          time.textContent =
+            frame.ms < 0
+              ? "Before gesture"
+              : "Sampled " + frame.ms + " ms after " + s.action;
+        }
+      }
+      slider.addEventListener("input", draw);
+      draw();
+    }
+  </script>
+</html>

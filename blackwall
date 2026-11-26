@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import http.server
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import shutil
@@ -118,6 +119,12 @@ def report(args):
 def main():
     parser = argparse.ArgumentParser(prog='blackwall', description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
+    if sys.argv[1:2] == ['plugin-test']:
+        if sys.version_info < (3, 14) or find_spec('PIL') is None:
+            print('Blackwall plugin-test requires Python 3.14+ and Pillow.', file=sys.stderr)
+            return 2
+        return subprocess.call([sys.executable, '-B', str(ROOT / 'tools' / 'plugin_test.py'), *sys.argv[2:]])
+    sub.add_parser('plugin-test', help='Replay packaged plugins in the Even Hub simulator')
     sub.add_parser('scenarios', help='List built-in scenarios')
     assets = sub.add_parser('assets', help='Show required input hashes')
     assets.add_argument('--source', type=Path, help='Source directory containing a pinned profile')

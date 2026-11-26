@@ -74,6 +74,10 @@ python3 blackwall faceclaw38 --main-image /path/to/faceclaw-main.bin --output /p
 
 Open the resulting `index.html` to see the captured frame and bounded execution checks. This separate profile starts directly at the main reset vector; it does not establish bootloader-to-main compatibility or support other Faceclaw versions. Its output contains a copy of the firmware and must not be shared.
 
+## Test an Even Hub plugin
+
+Run a gesture sequence against one or two packaged plugins with `./blackwall plugin-test`. Check fixed screen regions during a swipe, verify reader movement, and delay or drop a display update. [Run a comparison and inspect its timeline](docs/scenarios/plugin-replay.md).
+
 ## Scenarios
 
 ![Scenarios: normal, unknown boot marker, custom JSON, and replay](docs/media/readme/scenarios.svg)

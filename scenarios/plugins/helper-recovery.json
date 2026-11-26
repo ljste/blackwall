@@ -1,0 +1,65 @@
+{
+  "name": "Helper display recovery",
+  "ready_text": "> Ask anything",
+  "regions": {
+    "title": [
+      0,
+      0,
+      110,
+      29
+    ],
+    "footer": [
+      0,
+      226,
+      576,
+      34
+    ],
+    "body": [
+      0,
+      29,
+      552,
+      197
+    ]
+  },
+  "steps": [
+    {
+      "name": "Delay the next menu write",
+      "gestures": [
+        "down"
+      ],
+      "expect_text": "> Problem library",
+      "change": "body",
+      "observe_ms": 7100,
+      "fault": {
+        "mode": "delay",
+        "stage": "write",
+        "delay_ms": 5250
+      }
+    },
+    {
+      "name": "Drop the next menu write",
+      "gestures": [
+        "down"
+      ],
+      "expect_text": "> Question shortcuts",
+      "change": "body",
+      "observe_ms": 7400,
+      "fault": {
+        "mode": "drop",
+        "stage": "write"
+      }
+    },
+    {
+      "name": "Swipe again after recovery",
+      "gestures": [
+        "up"
+      ],
+      "expect_text": "> Problem library",
+      "anchors": [
+        "title",
+        "footer"
+      ],
+      "change": "body"
+    }
+  ]
+}

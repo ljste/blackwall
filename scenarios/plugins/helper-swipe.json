@@ -1,0 +1,163 @@
+{
+  "name": "Helper ring regression",
+  "ready_text": "> Ask anything",
+  "regions": {
+    "title": [
+      0,
+      0,
+      110,
+      29
+    ],
+    "footer": [
+      0,
+      226,
+      576,
+      34
+    ],
+    "body": [
+      0,
+      35,
+      552,
+      190
+    ]
+  },
+  "steps": [
+    {
+      "name": "Move home selection",
+      "gestures": [
+        "down"
+      ],
+      "expect_text": "> Problem library",
+      "anchors": [
+        "title",
+        "footer"
+      ],
+      "change": "body"
+    },
+    {
+      "name": "Open formula finder",
+      "gestures": [
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "click"
+      ],
+      "expect_text": "Formula clue"
+    },
+    {
+      "name": "Predict collision",
+      "gestures": [
+        "up",
+        "click",
+        "click",
+        "click",
+        "up",
+        "down",
+        "up",
+        "click",
+        "click",
+        "long_press"
+      ],
+      "expect_text": "Word: collision"
+    },
+    {
+      "name": "Commit predicted word",
+      "gestures": [
+        "click"
+      ],
+      "expect_text": "collision"
+    },
+    {
+      "name": "Open actions",
+      "gestures": [
+        "long_press"
+      ],
+      "expect_text": "Recommend formulas"
+    },
+    {
+      "name": "Read collision formula",
+      "gestures": [
+        "click"
+      ],
+      "expect_text": "1/10"
+    },
+    {
+      "name": "Scroll down three lines",
+      "gestures": [
+        "down"
+      ],
+      "expect_text": "4/10",
+      "anchors": [
+        "title",
+        "footer"
+      ],
+      "change": "body",
+      "shift_y": -81
+    },
+    {
+      "name": "Scroll back three lines",
+      "gestures": [
+        "up"
+      ],
+      "expect_text": "1/10",
+      "anchors": [
+        "title",
+        "footer"
+      ],
+      "change": "body",
+      "shift_y": 81
+    },
+    {
+      "name": "Scroll after a delayed write",
+      "gestures": [
+        "down"
+      ],
+      "expect_text": "4/10",
+      "anchors": [
+        "title",
+        "footer"
+      ],
+      "change": "body",
+      "shift_y": -81,
+      "observe_ms": 6950,
+      "fault": {
+        "stage": "write",
+        "mode": "delay",
+        "delay_ms": 5250
+      }
+    },
+    {
+      "name": "Scroll after a dropped write",
+      "gestures": [
+        "up"
+      ],
+      "expect_text": "1/10",
+      "anchors": [
+        "title",
+        "footer"
+      ],
+      "change": "body",
+      "shift_y": 81,
+      "observe_ms": 7400,
+      "fault": {
+        "stage": "write",
+        "mode": "drop"
+      }
+    },
+    {
+      "name": "Scroll once more after recovery",
+      "gestures": [
+        "down"
+      ],
+      "expect_text": "4/10",
+      "anchors": [
+        "title",
+        "footer"
+      ],
+      "change": "body",
+      "shift_y": -81
+    }
+  ]
+}

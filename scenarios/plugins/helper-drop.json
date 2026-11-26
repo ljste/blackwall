@@ -1,0 +1,47 @@
+{
+  "name": "Helper dropped write from a fresh launch",
+  "ready_text": "> Ask anything",
+  "regions": {
+    "title": [
+      0,
+      0,
+      110,
+      29
+    ],
+    "footer": [
+      0,
+      226,
+      576,
+      34
+    ],
+    "body": [
+      0,
+      29,
+      552,
+      197
+    ]
+  },
+  "steps": [
+    {
+      "name": "Recover after a dropped display request",
+      "gestures": [
+        "down"
+      ],
+      "expect_text": "> Problem library",
+      "change": "body",
+      "observe_ms": 7400,
+      "fault": {
+        "mode": "drop",
+        "stage": "write"
+      }
+    },
+    {
+      "name": "Return to the first item",
+      "gestures": [
+        "up"
+      ],
+      "expect_text": "> Ask anything",
+      "change": "body"
+    }
+  ]
+}
